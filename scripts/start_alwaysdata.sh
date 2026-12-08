@@ -13,8 +13,36 @@ if [[ -f "$task_root/.tools/fonts/fonts.conf" ]]; then
 fi
 task_python="$task_root/venv/bin/python"
 if [[ ! -x "$task_python" ]]; then
-    echo "Create venv and install requirements.txt first; see ALWAYSDATA_UZ.md." >&2
-    exit 1
+    task_system_python=""
+    for task_candidate in python3.11 python3 python; do
+        if command -v "$task_candidate" >/dev/null 2>&1; then
+            task_system_python="$task_candidate"
+            break
+        fi
+    done
+    if [[ -z "$task_system_python" ]]; then
+        echo "Python not found; install Python 3.11 first." >&2
+        exit 1
+    fi
+    echo "Creating venv with $task_system_python ..." >&2
+    "$task_system_python" -m venv "$task_root/venv"
+    "$task_python" -m pip install --upgrade pip >&2
+fi
+
+# Installs a requirements file once, and again only after the file changes.
+task_install_requirements() {
+    local task_file="$1" task_stamp task_hash
+    task_stamp="$task_root/venv/.$task_file.sha256"
+    task_hash="$(sha256sum "$task_root/$task_file" | cut -d' ' -f1)"
+    if [[ ! -f "$task_stamp" || "$(<"$task_stamp")" != "$task_hash" ]]; then
+        echo "Installing $task_file ..." >&2
+        "$task_python" -m pip install -r "$task_root/$task_file" >&2
+        printf '%s\n' "$task_hash" > "$task_stamp"
+    fi
+}
+task_install_requirements requirements.txt
+if [[ "${1:-bot}" == "dashboard" ]]; then
+    task_install_requirements requirements-dashboard.txt
 fi
 
 case "${1:-bot}" in
