@@ -46,6 +46,21 @@ def command_function(name, namespace):
     return namespace[name]
 
 
+def install_cookie_owner_helpers(namespace):
+    source = ast.parse((ROOT / 'COMMANDS/cookies_cmd.py').read_text())
+    nodes = [item for item in source.body if isinstance(item, ast.FunctionDef)
+             and item.name in {'_cookie_owner_id', '_reject_group_cookie_upload'}]
+    enums = namespace.setdefault('enums', SimpleNamespace())
+    if not hasattr(enums, 'ChatType'):
+        enums.ChatType = SimpleNamespace(PRIVATE='private')
+    namespace.setdefault('safe_get_messages', lambda user: SimpleNamespace(
+        COOKIE_GROUP_PRIVATE_WARNING_MSG='Use the private chat.'))
+    namespace.setdefault('safe_send_message', Mock())
+    for node in nodes:
+        exec(compile(ast.Module(body=[node], type_ignores=[]), '<cookie-helper>', 'exec'), namespace)
+    return namespace
+
+
 class CookieDiagnosticTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
@@ -295,11 +310,14 @@ class CookieDiagnosticTests(unittest.TestCase):
                      'CookieCheckResult': CookieCheckResult,
                      '_render_cookie_diagnostic': lambda result, user: render_cookie_report(result, 'uz'),
                      'enums': SimpleNamespace(ParseMode=SimpleNamespace(DISABLED='disabled'))}
+        install_cookie_owner_helpers(namespace)
         function = command_function('_save_validated_cookie', namespace)
         safe_messages = SimpleNamespace(safe_send_message=Mock())
         self.path.write_text(HEADER + 'broken row\n')
         with patch.dict(sys.modules, {'HELPERS.safe_messeger': safe_messages}):
-            self.assertFalse(function(None, SimpleNamespace(chat=SimpleNamespace(id=123)), self.path))
+            self.assertFalse(function(None, SimpleNamespace(
+                chat=SimpleNamespace(id=123, type='private'),
+                from_user=SimpleNamespace(id=123)), self.path))
         self.assertIn('ustunlar soni noto', safe_messages.safe_send_message.call_args.args[1])
 
     def test_successful_candidate_persists_normalized_file(self):
@@ -319,9 +337,12 @@ class CookieDiagnosticTests(unittest.TestCase):
                          clear_youtube_cookie_cache=Mock(), clear_cookie_cache=Mock(),
                          send_to_user=Mock(), send_to_logger=Mock(), checking_cookie_file=Mock(),
                          safe_get_messages=lambda user: SimpleNamespace(
-                             COOKIES_FILE_SAVED_MSG='Saved', COOKIES_FILE_SAVED_USER_LOG_MSG='Saved {user_id}'))
+                             COOKIES_FILE_SAVED_MSG='Saved', COOKIES_FILE_SAVED_USER_LOG_MSG='Saved {user_id}'),
+                         enums=SimpleNamespace(ChatType=SimpleNamespace(PRIVATE='private')))
+        install_cookie_owner_helpers(namespace)
         function = command_function('_save_validated_cookie', namespace)
-        message = SimpleNamespace(chat=SimpleNamespace(id=123))
+        message = SimpleNamespace(chat=SimpleNamespace(id=123, type='private'),
+                                  from_user=SimpleNamespace(id=123))
         with working_directory(self.directory.name):
             Path('users/123').mkdir(parents=True)
             Path('users/123/cookie.txt').write_text('previous')
@@ -340,9 +361,14 @@ class CookieDiagnosticTests(unittest.TestCase):
                          diagnose_youtube_cookie_file=Mock(return_value=result),
                          _render_cookie_diagnostic=lambda report, user: render_cookie_report(report, 'uz'),
                          safe_edit_message_text=Mock(),
-                         enums=SimpleNamespace(ParseMode=SimpleNamespace(DISABLED='disabled')))
+                         enums=SimpleNamespace(
+                             ParseMode=SimpleNamespace(DISABLED='disabled'),
+                             ChatType=SimpleNamespace(PRIVATE='private')))
+        install_cookie_owner_helpers(namespace)
         function = command_function('checking_cookie_file', namespace)
-        message = SimpleNamespace(chat=SimpleNamespace(id=123), text='/check_cookie ' + URL)
+        message = SimpleNamespace(chat=SimpleNamespace(id=123, type='private'),
+                                  from_user=SimpleNamespace(id=123),
+                                  text='/check_cookie ' + URL)
         with patch.dict(sys.modules, {'HELPERS.safe_messeger': safe_messages}):
             function(None, message)
         namespace['diagnose_youtube_cookie_file'].assert_called_once_with('users/123/cookie.txt', '123', URL)

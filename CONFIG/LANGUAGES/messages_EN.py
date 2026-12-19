@@ -907,6 +907,7 @@ Learn more: /playlist"""
     
     # Cookies command messages
     COOKIES_FILE_SAVED_MSG = "✅ Cookie file saved"
+    COOKIE_GROUP_PRIVATE_WARNING_MSG = "For your privacy, send cookie files and /save_as_cookie content in a private chat with the bot. In groups, /check_cookie checks only your own privately saved cookie file."
     COOKIES_SKIPPED_VALIDATION_MSG = "✅ Skipped validation for non-YouTube cookies"
     COOKIES_INCORRECT_FORMAT_MSG = "⚠️ Cookie file exists but has incorrect format"
     COOKIES_FILE_NOT_FOUND_MSG = "❌ Cookie file is not found."

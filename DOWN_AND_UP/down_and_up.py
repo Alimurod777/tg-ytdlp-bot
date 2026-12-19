@@ -5184,9 +5184,9 @@ def down_and_up(app, message, url, playlist_name, video_count, video_start_with,
                             # чтобы логирование оставалось как для всех остальных
                             # Важно: используем is_nsfw and is_private_chat, а не msg_is_paid,
                             # так как админы с TURN_OFF_LIMITS_FOR_ADMINS = True получают открытый контент
-                            is_paid_for_logging = is_nsfw and is_private_chat
+                            is_paid_for_logging = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat
                             # Also paid for subtitle hard-burn (non-zero sub_burn_star_count)
-                            is_sub_paid_for_logging = (sub_burn_star_count > 0) and is_private_chat
+                            is_sub_paid_for_logging = LimitsConfig.PAID_MEDIA_ENABLED and (sub_burn_star_count > 0) and is_private_chat
                             is_any_paid_for_logging = is_paid_for_logging or is_sub_paid_for_logging
                             # Для отправки пользователю проверяем админа
                             from HELPERS.limitter import should_apply_limits_to_admin

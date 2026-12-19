@@ -100,7 +100,7 @@ The bot will process them in queue with progress status updates. Such messages (
   - [Content Management](#content-management)
   - [Language Management](#language-management)
   - [System Monitoring](#system-monitoring)
-- [Paid Posts and Group Mode](#paid-posts-telegram-stars-and-group-mode)
+- [Media Delivery and Group Mode](#media-delivery-and-group-mode)
 - [Auto Cache](#auto-cache--how-it-works-onoffn)
 - [Porn Detection Management](#porn-detection-management)
 - [Updating the Bot](#updating-the-bot-updater-scripts)
@@ -590,13 +590,13 @@ If you need to support extra languages such as arabic, chinese, japanese, korean
 - **Cookie cache:** `COOKIE_CACHE_DURATION`, `COOKIE_CACHE_MAX_LIFETIME`, and `YOUTUBE_COOKIE_RETRY_LIMIT_PER_HOUR` control how aggressively YouTube cookies are reused and how many retry attempts a single user gets per hour.
 - **Rate limits:** `RATE_LIMIT_PER_MINUTE|HOUR|DAY` and the corresponding `RATE_LIMIT_COOLDOWN_*` values implement anti‑spam. When a user exceeds limits, they are put on cooldown for 5/60/1440 minutes.
 - **Commands:** `COMMAND_LIMIT_PER_MINUTE` and the exponential `COMMAND_COOLDOWN_MULTIPLIER` protect all commands (not only URLs) from abuse.
-- **NSFW monetization:** `NSFW_STAR_COST` defines the Telegram Stars price for paid NSFW posts and can be adjusted at any time.
+- **Media delivery:** Telegram Stars payments are disabled; NSFW media is delivered as regular media without a charge.
 
 After changing this file, restart the bot so new limits are applied. If you run multiple instances with different limits, keep separate copies of `CONFIG/limits.py` and mount them via `systemd` or Docker volumes.
 
 ### 👑 Admin Limits Configuration
 
-The bot supports disabling all limits and restrictions for administrators and admin groups. This feature allows admins to bypass file size limits, video duration limits, playlist count limits, rate limits, and NSFW paid content restrictions.
+The bot supports disabling all limits and restrictions for administrators and admin groups. This feature allows admins to bypass file size limits, video duration limits, playlist count limits, and rate limits.
 
 **Configuration in `CONFIG/config.py`:**
 
@@ -632,8 +632,7 @@ class LimitsConfig(object):
   - ✅ No command limits
   - ✅ No image file count limits
   - ✅ No live stream duration limits
-  - ✅ **NSFW content is free** (no Telegram Stars required)
-  - ✅ Always Ask menu shows **no star icons** for NSFW content
+  - ✅ NSFW content is delivered as regular media without Telegram Stars
 
 - **Admin Groups** (groups in `ADMIN_GROUP` list):
   - ✅ All the same benefits as individual admins
@@ -650,7 +649,7 @@ class LimitsConfig(object):
 
 - **`ADMIN_GROUP`**: Groups that bypass **all limits** when `TURN_OFF_LIMITS_FOR_ADMINS = True`
 - **`ALLOWED_GROUP`**: Groups with **increased limits**
-  - NSFW content is free in groups (always)
+  - NSFW content is delivered as regular media without Telegram Stars
   - Item counts (URLs per message, playlist, TikTok, images) are multiplied by `GROUP_COUNT_MULTIPLIER` (default: 10x), the max file size by `GROUP_MULTIPLIER` (default: 2x)
   - Daily quotas do not apply
   - Subscription check bypassed
@@ -659,15 +658,7 @@ class LimitsConfig(object):
 
 **NSFW Content Behavior:**
 
-**For Admins (when limits are disabled):**
-- NSFW content is sent as **regular video** (no Telegram Stars)
-- Always Ask menu shows **no star icons** (⭐️)
-- Content is still logged to both `LOGS_PAID_ID` and `LOGS_NSFW_ID` channels (same as regular users)
-
-**For Regular Users:**
-- NSFW content requires Telegram Stars (paid media)
-- Always Ask menu shows star icons (⭐️) for NSFW content
-- Content is logged to `LOGS_PAID_ID` (paid copy) and `LOGS_NSFW_ID` (open copy)
+**For all users:** NSFW content is sent as regular media; no Telegram Stars are requested and no paid-media prompt is shown.
 
 **Example Configuration:**
 
@@ -1399,12 +1390,10 @@ Smart rate limiting and flood wait handling:
 
 ---
 
-## Paid posts (Telegram Stars) and Group Mode
+## Media Delivery and Group Mode
 
-- **Paid posts (Stars)**: The bot can send paid posts via Telegram Stars for NSFW content in private chats.
-  - The cover is prepared automatically (320×320 with padding) to meet Telegram requirements.
-  - Price is configured in `CONFIG/limits.py` via `NSFW_STAR_COST`.
-  - For channels/groups, relay is supported (when the bot is added as an admin); paid media is cached properly.
+- Telegram Stars payments are disabled. NSFW media is delivered as regular media in both private chats and groups.
+- Cookie files and `/save_as_cookie` content must be sent in a private chat. In a group, `/check_cookie` checks only the command sender's privately saved cookie file.
 
 - **Adding the bot to a group**: Add the bot as an admin to your group/supergroup to use commands inside the chat.
   - **Group Types:**
@@ -1412,7 +1401,7 @@ Smart rate limiting and flood wait handling:
     - **ALLOWED_GROUP**: Groups listed in `ALLOWED_GROUP` have increased limits: item counts x`GROUP_COUNT_MULTIPLIER` (default: 10x), max file size x`GROUP_MULTIPLIER` (default: 2x), no daily quotas
     - **Regular groups**: the same multipliers apply, reducing fallbacks to document mode for large files
   - All other features (formats, proxy, cookies, direct links) work the same as in private chats.
-  - NSFW content has no Telegram Stars cost in groups (always free in groups)
+  - NSFW content is free in groups and private chats
 
 **Configuration:**
 - Add group IDs to `ADMIN_GROUP` or `ALLOWED_GROUP` in `CONFIG/config.py` (see [Getting API Credentials](#getting-api-credentials) section for how to get group IDs)

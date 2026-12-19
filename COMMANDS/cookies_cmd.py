@@ -39,6 +39,37 @@ from URL_PARSERS.youtube import is_youtube_url
 # Get app instance for decorators
 app = get_app()
 
+
+def _cookie_owner_id(message):
+    """Return the private user ID that owns cookies used from this message."""
+    chat = getattr(message, "chat", None)
+    if getattr(chat, "type", None) == enums.ChatType.PRIVATE:
+        owner_id = getattr(chat, "id", None)
+    else:
+        owner_id = getattr(getattr(message, "from_user", None), "id", None)
+    if owner_id is None:
+        return None
+    try:
+        owner_id = int(owner_id)
+    except (TypeError, ValueError):
+        return None
+    return str(owner_id) if owner_id > 0 else None
+
+
+def _reject_group_cookie_upload(message, user_id):
+    """Keep cookie contents out of group history; require private-chat uploads."""
+    if getattr(getattr(message, "chat", None), "type", None) == enums.ChatType.PRIVATE:
+        return False
+    messages = safe_get_messages(user_id or message.chat.id)
+    warning = getattr(
+        messages,
+        "COOKIE_GROUP_PRIVATE_WARNING_MSG",
+        "For your privacy, send cookie files and /save_as_cookie content in a private chat.",
+    )
+    safe_send_message(message.chat.id, warning, message=message)
+    return True
+
+
 # Cache for YouTube cookie validation results
 # Format: {user_id: {'result': bool, 'timestamp': float, 'cookie_path': str, 'task_id': str, 'active': bool}}
 _youtube_cookie_cache = {}
@@ -765,7 +796,12 @@ def cookies_from_browser(app, message):
         app: Экземпляр приложения
         message: Сообщение команды
     """
-    user_id = message.chat.id
+    user_id = _cookie_owner_id(message)
+    if user_id is None:
+        safe_send_message(message.chat.id,
+                          "Open a private chat with the bot before managing your cookies.",
+                          message=message)
+        return
     is_admin = int(user_id) in Config.ADMIN
     
     # Check if user is ignored (even admins can be ignored, but ignore/unignore commands are always allowed) - highest priority
@@ -994,7 +1030,9 @@ def browser_choice_callback(app, callback_query):
 # Принимаем cookie.txt не только в личке, но и в группах/топиках
 def _save_validated_cookie(app, message, source_path):
     """Reject broken/expired uploads without replacing a previously saved file."""
-    user_id = str(message.chat.id)
+    user_id = _cookie_owner_id(message)
+    if _reject_group_cookie_upload(message, user_id) or user_id is None:
+        return False
     local = inspect_cookie_file(source_path)
     if local.code not in {'ready', 'other_service'}:
         from HELPERS.safe_messeger import safe_send_message
@@ -1027,7 +1065,9 @@ def _save_validated_cookie(app, message, source_path):
 @background_handler(label="cookie_document")
 def save_my_cookie(app, message):
     """Validate the entire upload, save atomically, then show a fresh diagnostic."""
-    user_id = str(message.chat.id)
+    user_id = _cookie_owner_id(message)
+    if _reject_group_cookie_upload(message, user_id) or user_id is None:
+        return
     if (message.document.file_size or 0) > 100 * 1024:
         send_to_all(message, safe_get_messages(user_id).COOKIES_FILE_TOO_LARGE_MSG)
         return
@@ -1240,7 +1280,11 @@ def _validate_cookie_candidate(content, destination, user_id, *, check_login=Fal
 
 
 def checking_cookie_file(app, message):
-    user_id = str(message.chat.id)
+    user_id = _cookie_owner_id(message)
+    if user_id is None:
+        safe_send_message(message.chat.id, "Open a private chat with the bot before checking your cookies.",
+                          message=message)
+        return
     file_path = os.path.join('users', user_id, os.path.basename(Config.COOKIE_FILE_PATH))
     parts = (message.text or '').split(maxsplit=1)
     url = parts[1].strip() if len(parts) > 1 else None
@@ -1268,7 +1312,12 @@ def download_cookie(app, message):
         app: Экземпляр приложения
         message: Сообщение команды
     """
-    user_id = str(message.chat.id)
+    user_id = _cookie_owner_id(message)
+    if user_id is None:
+        safe_send_message(message.chat.id,
+                          "Open a private chat with the bot before managing your cookies.",
+                          message=message)
+        return
     
     # Check for fast command with arguments: /cookie youtube, /cookie youtube <n>, /cookie instagram, etc.
     try:
@@ -1277,7 +1326,12 @@ def download_cookie(app, message):
             service = parts[1].lower()
             if service == "youtube":
                 # Handle YouTube cookies directly
-                user_id = str(message.chat.id)
+                user_id = _cookie_owner_id(message)
+                if user_id is None:
+                    safe_send_message(message.chat.id,
+                                      "Open a private chat with the bot before managing your cookies.",
+                                      message=message)
+                    return
                 user_dir = os.path.join("users", user_id)
                 create_directory(user_dir)
                 cookie_filename = os.path.basename(Config.COOKIE_FILE_PATH)
@@ -1362,7 +1416,11 @@ def download_cookie(app, message):
         chat_id=user_id,
         text=text,
         reply_markup=keyboard,
-        reply_parameters=ReplyParameters(message_id=message.id),
+        reply_parameters=(
+            ReplyParameters(message_id=message.id)
+            if int(message.chat.id) == int(user_id)
+            else None
+        ),
         message=message
     )
 
@@ -1521,7 +1579,9 @@ def save_as_cookie_file(app, message):
         app: Экземпляр приложения
         message: Сообщение с куки
     """
-    user_id = str(message.chat.id)
+    user_id = _cookie_owner_id(message)
+    if _reject_group_cookie_upload(message, user_id) or user_id is None:
+        return
     content = message.text[len(Config.SAVE_AS_COOKIE_COMMAND):]
     # "/save_as_cookie@BotName ..." in groups: drop the bot mention
     content = re.sub(r'^@\w+', '', content).strip()

@@ -21,6 +21,7 @@ from HELPERS.qualifier import get_quality_by_min_side, get_real_height_for_quali
 from HELPERS.limitter import check_subs_limits, check_playlist_range_limits, TimeFormatter, should_apply_limits_to_admin
 
 from CONFIG.config import Config
+from CONFIG.limits import LimitsConfig
 from CONFIG.messages import Messages, safe_get_messages
 from CONFIG.logger_msg import LoggerMsg
 from URL_PARSERS.tags import extract_url_range_tags
@@ -2369,7 +2370,7 @@ def build_filter_rows(user_id, url=None, is_private_chat=False, download_dir=Non
                 is_cached_mp3 = False
         
         # Проверяем, должен ли админ видеть звездочки для NSFW
-        should_show_star = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id)
+        should_show_star = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id)
         mp3_label = (
             f"1⭐️{audio_format}" if should_show_star
             else (f"🚀{audio_format}" if is_cached_mp3 else f"🎧{audio_format}")
@@ -2485,7 +2486,7 @@ def build_filter_rows(user_id, url=None, is_private_chat=False, download_dir=Non
             is_cached_mp3 = False
     
     # Проверяем, должен ли админ видеть звездочки для NSFW
-    should_show_star = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id)
+    should_show_star = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id)
     mp3_label = (
         f"1⭐️{audio_format}" if should_show_star
         else (f"🚀{audio_format}" if is_cached_mp3 else f"🎧{audio_format}")
@@ -4048,7 +4049,7 @@ def show_manual_quality_menu(app, callback_query):
             n_cached = get_cached_playlist_count(get_clean_playlist_url(url), _user_cache_key(user_id, quality), indices)
             total = len(indices)
             # Проверяем, должен ли админ видеть звездочки для NSFW
-            should_show_star = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
+            should_show_star = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
             # Get suffix emoji for active functions (TRIM, DUBS, SUBS)
             # Check if cache should be disabled
             active_funcs = get_active_functions(user_id, url)
@@ -4062,7 +4063,7 @@ def show_manual_quality_menu(app, callback_query):
             button_text = f"{base_text}{func_suffix}"
         else:
             # Проверяем, должен ли админ видеть звездочки для NSFW
-            should_show_star = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
+            should_show_star = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
             # Get suffix emoji for active functions (TRIM, DUBS, SUBS)
             # Check if cache should be disabled
             active_funcs = get_active_functions(user_id, url)
@@ -4091,7 +4092,7 @@ def show_manual_quality_menu(app, callback_query):
         n_cached = get_cached_playlist_count(get_clean_playlist_url(url), _user_cache_key(user_id, "best"), indices)
         total = len(indices)
         # Проверяем, должен ли админ видеть звездочки для NSFW
-        should_show_star = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
+        should_show_star = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
         # Get suffix emoji for active functions (TRIM, DUBS, SUBS)
         # Check if cache should be disabled
         active_funcs = get_active_functions(user_id, url)
@@ -4105,7 +4106,7 @@ def show_manual_quality_menu(app, callback_query):
         button_text = f"{base_text}{func_suffix}"
     else:
         # Проверяем, должен ли админ видеть звездочки для NSFW
-        should_show_star = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
+        should_show_star = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
         # Get suffix emoji for active functions (TRIM, DUBS, SUBS)
         # Check if cache should be disabled
         active_funcs = get_active_functions(user_id, url)
@@ -4139,7 +4140,7 @@ def show_manual_quality_menu(app, callback_query):
         n_cached = get_cached_playlist_count(get_clean_playlist_url(url), _user_cache_key(user_id, quality_key), indices)
         total = len(indices)
         # Проверяем, должен ли админ видеть звездочки для NSFW
-        should_show_star = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
+        should_show_star = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
         # Get suffix emoji for active functions (TRIM, DUBS, SUBS)
         # Check if cache should be disabled
         active_funcs = get_active_functions(user_id, url)
@@ -4152,7 +4153,7 @@ def show_manual_quality_menu(app, callback_query):
         button_text = f"{base_text}{func_suffix}"
     else:
         # Проверяем, должен ли админ видеть звездочки для NSFW
-        should_show_star = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
+        should_show_star = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
         # Get suffix emoji for active functions (TRIM, DUBS, SUBS)
         # Check if cache should be disabled
         active_funcs = get_active_functions(user_id, url)
@@ -4206,7 +4207,7 @@ def show_manual_quality_menu(app, callback_query):
     except Exception:
         is_nsfw = False
     # Проверяем, должен ли админ видеть предупреждение о платном NSFW
-    should_show_paid_warning = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
+    should_show_paid_warning = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
     if should_show_paid_warning:
         cap += "\n<b>⭐️ — 🔞NSFW is paid (⭐️$0.02)</b>\n"
     if should_show_paid_warning:
@@ -4375,7 +4376,7 @@ def show_other_qualities_menu(app, callback_query, page=0):
     if tags_text:
         cap += f"{tags_text}"
     # Проверяем, должен ли админ видеть предупреждение о платном NSFW
-    should_show_paid_warning = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
+    should_show_paid_warning = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
     if should_show_paid_warning:
         cap += "\n<b>⭐️ — 🔞NSFW is paid (⭐️$0.02)</b>\n"
     cap += f"\n<b>{safe_get_messages(user_id).ALWAYS_ASK_ALL_AVAILABLE_FORMATS_MSG}</b>\n"
@@ -4529,7 +4530,7 @@ def show_other_qualities_menu(app, callback_query, page=0):
                     # Add rocket emoji if format is cached, or paid emoji for NSFW
                     if format_id in cached_qualities and not is_nsfw:
                         button_text = f"🚀 {button_text}"
-                    elif is_nsfw and is_private_chat:
+                    elif LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat:
                         button_text = f"1⭐️ {button_text}"
                     
                     # Limit button text length
@@ -4631,7 +4632,7 @@ def show_formats_from_cache(app, callback_query, format_lines, page, url):
     # Check if we're in a private chat (paid media only works in private chats)
     is_private_chat = getattr(callback_query.message.chat, "type", None) == enums.ChatType.PRIVATE
     # Проверяем, должен ли админ видеть предупреждение о платном NSFW
-    should_show_paid_warning = isinstance(url, str) and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
+    should_show_paid_warning = LimitsConfig.PAID_MEDIA_ENABLED and isinstance(url, str) and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
     if should_show_paid_warning:
         cap += "\n<b>⭐️ — 🔞NSFW is paid (⭐️$0.02)</b>\n"
     cap += f"\n<i>{safe_get_messages(user_id).PAGE_NUMBER_MSG.format(page=page + 1)}</i>\n"
@@ -4677,7 +4678,7 @@ def show_formats_from_cache(app, callback_query, format_lines, page, url):
                 
                 # Add rocket emoji if format is cached, or paid emoji for NSFW
                 # Проверяем, должен ли админ видеть звездочки для NSFW
-                should_show_star = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
+                should_show_star = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=callback_query.message)
                 if format_id in cached_qualities and not is_nsfw:
                     button_text = f"🚀 {button_text}"
                 elif should_show_star:
@@ -4834,7 +4835,7 @@ def create_cached_qualities_menu(app, message, url, tags, proc_msg, user_id, ori
         if tags_text:
             cap += f"{tags_text}"
         # Проверяем, должен ли админ видеть предупреждение о платном NSFW
-        should_show_paid_warning = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
+        should_show_paid_warning = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
         if should_show_paid_warning:
             cap += "\n<b>⭐️ — 🔞NSFW is paid (⭐️$0.02)</b>\n"
         if user_fixed_format:
@@ -4869,7 +4870,7 @@ def create_cached_qualities_menu(app, message, url, tags, proc_msg, user_id, ori
                     active_funcs = get_active_functions(user_id, url)
                     should_disable_cache = active_funcs["should_disable_cache"]
                     # Show rocket only if cache is available AND functions are NOT active
-                    icon = "🚀" if (n_cached > 0 and not is_nsfw and not should_disable_cache) else ("1⭐️" if (is_nsfw and is_private_chat) else "📹")
+                    icon = "🚀" if (n_cached > 0 and not is_nsfw and not should_disable_cache) else ("1⭐️" if (LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat) else "📹")
                     postfix = f" ({n_cached}/{total})" if total and total > 1 else ""
                     base_text = f"{icon}{quality_key}{postfix}"
                     func_suffix = get_quality_button_suffix(user_id, url, base_text)
@@ -4902,7 +4903,7 @@ def create_cached_qualities_menu(app, message, url, tags, proc_msg, user_id, ori
                     active_funcs = get_active_functions(user_id, url)
                     should_disable_cache = active_funcs["should_disable_cache"]
                     # Show rocket only if cache is available AND functions are NOT active
-                    icon = "🚀" if (is_cached and not is_nsfw and not should_disable_cache) else ("1⭐️" if (is_nsfw and is_private_chat) else "📹")
+                    icon = "🚀" if (is_cached and not is_nsfw and not should_disable_cache) else ("1⭐️" if (LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat) else "📹")
                     base_text = f"{icon}{quality_key}"
                     func_suffix = get_quality_button_suffix(user_id, url, base_text)
                     button_text = f"{base_text}{func_suffix}"
@@ -4933,7 +4934,7 @@ def create_cached_qualities_menu(app, message, url, tags, proc_msg, user_id, ori
                 active_funcs = get_active_functions(user_id, url)
                 should_disable_cache = active_funcs["should_disable_cache"]
                 # Show rocket only if cache is available AND functions are NOT active
-                icon = "🚀" if (n_cached > 0 and not is_nsfw and not should_disable_cache) else ("1⭐️" if (is_nsfw and is_private_chat) else "📹")
+                icon = "🚀" if (n_cached > 0 and not is_nsfw and not should_disable_cache) else ("1⭐️" if (LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat) else "📹")
                 postfix = f" ({n_cached}/{total})" if total and total > 1 else ""
                 base_text = f"{icon}{safe_get_messages(user_id).ALWAYS_ASK_BEST_BUTTON_MSG}{postfix}"
                 func_suffix = get_quality_button_suffix(user_id, url, base_text)
@@ -4944,7 +4945,7 @@ def create_cached_qualities_menu(app, message, url, tags, proc_msg, user_id, ori
                 active_funcs = get_active_functions(user_id, url)
                 should_disable_cache = active_funcs["should_disable_cache"]
                 # Show rocket only if cache is available AND functions are NOT active
-                icon = "🚀" if (quality_key in cached_qualities and not is_nsfw and not should_disable_cache) else ("1⭐️" if (is_nsfw and is_private_chat) else "📹")
+                icon = "🚀" if (quality_key in cached_qualities and not is_nsfw and not should_disable_cache) else ("1⭐️" if (LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat) else "📹")
                 base_text = f"{icon}{safe_get_messages(user_id).ALWAYS_ASK_BEST_BUTTON_MSG}"
                 func_suffix = get_quality_button_suffix(user_id, url, base_text)
                 button_text = f"{base_text}{func_suffix}"
@@ -6540,7 +6541,7 @@ def ask_quality_menu(app, message, url, tags, playlist_start_index=1, cb=None, d
                     sel_ext = get_filters(user_id).get("ext", "mp4")
                 except Exception:
                     sel_ext = "mp4"
-                if sel_ext != "mkv" and should_apply_limits_to_admin(user_id=user_id, message=message):
+                if LimitsConfig.PAID_MEDIA_ENABLED and sel_ext != "mkv" and should_apply_limits_to_admin(user_id=user_id, message=message):
                     subs_hint += f"\n{safe_get_messages(user_id).ALWAYS_ASK_SUB_BURN_PAID_MSG}"
                 show_repost_hint = False  # 🚀 we don't show if subs really exist and are needed
             elif is_always_ask_mode and not need_subs:
@@ -6553,7 +6554,7 @@ def ask_quality_menu(app, message, url, tags, playlist_start_index=1, cb=None, d
         # Add DUBS hint if available
         dubs_hint = f"\n{safe_get_messages(user_id).ALWAYS_ASK_CHOOSE_AUDIO_LANGUAGE_MSG}" if get_filters(user_id).get("has_dubs") else ""
         # Replace quality hint with paid note for NSFW (только если админ не имеет отключенных ограничений)
-        should_show_paid_hint = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
+        should_show_paid_hint = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
         paid_hint = f"\n{safe_get_messages(user_id).ALWAYS_ASK_NSFW_IS_PAID_MSG}" if should_show_paid_hint else f"\n{safe_get_messages(user_id).ALWAYS_ASK_CHOOSE_DOWNLOAD_QUALITY_MSG}"
         # Hints tied to optional buttons
         image_hint = f"\n{safe_get_messages(user_id).ALWAYS_ASK_DOWNLOAD_IMAGE_MSG}" if not found_quality_keys else ""
@@ -6584,7 +6585,7 @@ def ask_quality_menu(app, message, url, tags, playlist_start_index=1, cb=None, d
                 hints.append(f"{safe_get_messages(user_id).ALWAYS_ASK_MKV_PLAYER_HINT_MSG}")
             
             # Quality hint (📹) - always shown unless NSFW (только если админ не имеет отключенных ограничений)
-            should_show_paid_hint = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
+            should_show_paid_hint = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
             if should_show_paid_hint:
                 hints.append(f"{safe_get_messages(user_id).ALWAYS_ASK_NSFW_IS_PAID_MSG}")
             else:
@@ -6721,7 +6722,7 @@ def ask_quality_menu(app, message, url, tags, playlist_start_index=1, cb=None, d
                 if send_as_file:
                     # Get prefix emoji for active functions (TRIM, DUBS, SUBS)
                     func_suffix = get_quality_button_suffix(user_id, url)
-                    icon = "1⭐️" if (is_nsfw and is_private_chat) else "📹"
+                    icon = "1⭐️" if (LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat) else "📹"
                     postfix = ""
                     button_text = f"{icon}{quality_key}{subs_available}{func_suffix}"
                 elif is_playlist and playlist_range:
@@ -6743,7 +6744,7 @@ def ask_quality_menu(app, message, url, tags, playlist_start_index=1, cb=None, d
                     active_funcs = get_active_functions(user_id, url)
                     should_disable_cache = active_funcs["should_disable_cache"]
                     # Проверяем, должен ли админ видеть звездочки для NSFW
-                    should_show_star = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
+                    should_show_star = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
                     # Show rocket only if cache is available AND functions are NOT active
                     icon = "🚀" if (n_cached > 0 and not is_nsfw and not should_disable_cache) else ("1⭐️" if should_show_star else "📹")
                     postfix = f" ({n_cached}/{total})" if total and total > 1 else ""
@@ -6788,7 +6789,7 @@ def ask_quality_menu(app, message, url, tags, playlist_start_index=1, cb=None, d
                     active_funcs = get_active_functions(user_id, url)
                     should_disable_cache = active_funcs["should_disable_cache"]
                     # Проверяем, должен ли админ видеть звездочки для NSFW
-                    should_show_star = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
+                    should_show_star = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
                     # Show rocket only if cache is available AND functions are NOT active AND subs not needed
                     icon = "🚀" if (is_cached and not need_subs and not is_nsfw and not should_disable_cache) else ("1⭐️" if should_show_star else "📹")
                     base_text = f"{icon}{quality_key}{subs_available}"
@@ -6827,7 +6828,7 @@ def ask_quality_menu(app, message, url, tags, playlist_start_index=1, cb=None, d
                     n_cached = get_cached_playlist_count(get_clean_playlist_url(url), _user_cache_key(user_id, quality_key), indices)
                     total = len(indices)
                     # Проверяем, должен ли админ видеть звездочки для NSFW
-                    should_show_star = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
+                    should_show_star = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
                     icon = "🚀" if (n_cached > 0 and not is_nsfw) else ("1⭐️" if should_show_star else "📹")
                     postfix = f" ({n_cached}/{total})" if total and total > 1 else ""
                     button_text = f"{icon}{quality_key}{postfix}"
@@ -6855,7 +6856,7 @@ def ask_quality_menu(app, message, url, tags, playlist_start_index=1, cb=None, d
                             logger.warning(f"⚠️ [CACHE] Ошибка при проверке кэша для одиночного видео: {e}")
                     
                     # Проверяем, должен ли админ видеть звездочки для NSFW
-                    should_show_star = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
+                    should_show_star = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
                     icon = "🚀" if (is_cached and not is_nsfw) else ("1⭐️" if should_show_star else "📹")
                     button_text = f"{icon}{quality_key}"
                 buttons.append(InlineKeyboardButton(button_text, callback_data=f"askq|{quality_key}"))
@@ -6881,13 +6882,13 @@ def ask_quality_menu(app, message, url, tags, playlist_start_index=1, cb=None, d
                 n_cached = get_cached_playlist_count(get_clean_playlist_url(url), _user_cache_key(user_id, quality_key), indices)
                 total = len(indices)
                 # Проверяем, должен ли админ видеть звездочки для NSFW
-                should_show_star = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
+                should_show_star = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
                 icon = "🚀" if (n_cached > 0 and not is_nsfw) else ("1⭐️" if should_show_star else "📹")
                 postfix = f" ({n_cached}/{total})" if total and total > 1 else ""
                 button_text = f"{icon}{safe_get_messages(user_id).ALWAYS_ASK_BEST_BUTTON_MSG}{postfix}"
             else:
                 # Проверяем, должен ли админ видеть звездочки для NSFW
-                should_show_star = is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
+                should_show_star = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
                 icon = "🚀" if (quality_key in cached_qualities and not is_nsfw) else ("1⭐️" if should_show_star else "📹")
                 button_text = f"{icon}{safe_get_messages(user_id).ALWAYS_ASK_BEST_BUTTON_MSG}"
             buttons.append(InlineKeyboardButton(button_text, callback_data=f"askq|{quality_key}"))
@@ -7099,7 +7100,7 @@ def ask_quality_menu(app, message, url, tags, playlist_start_index=1, cb=None, d
         
         # Quality hint (📹) - always sh
         # own unless NSFW
-        if is_nsfw and is_private_chat:
+        if LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat:
             dynamic_hints.append(safe_get_messages(user_id).ALWAYS_ASK_NSFW_PAID_MSG)
         else:
             dynamic_hints.append(safe_get_messages(user_id).ALWAYS_ASK_CHOOSE_DOWNLOAD_QUALITY_MSG)

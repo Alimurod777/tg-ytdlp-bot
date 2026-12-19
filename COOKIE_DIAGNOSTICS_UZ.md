@@ -2,6 +2,10 @@
 
 Cookie TXT faylni botning shaxsiy chatiga hujjat sifatida yuboring. Bot faylni
 tekshiradi, to'g'ri faylni saqlaydi va natijani chiqaradi. Docker kerak emas.
+Guruhda `/check_cookie` faqat buyruq yuborgan foydalanuvchining shaxsiy chatda
+saqlangan `users/<user_id>/cookie.txt` faylini tekshiradi. Cookie qiymatlarini
+guruhga yubormang; cookie fayli va `/save_as_cookie` matni faqat shaxsiy chatda
+qabul qilinadi.
 Qayta tekshirish:
 
 ```text

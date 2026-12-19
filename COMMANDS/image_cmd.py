@@ -738,7 +738,7 @@ def _is_invalid_photo_rpc_error(error):
 
 def _is_paid_delivery(message, user_id, nsfw_flag):
     """True when this file would be delivered as paid media (NSFW in a private chat)."""
-    if not nsfw_flag:
+    if not LimitsConfig.PAID_MEDIA_ENABLED or not nsfw_flag:
         return False
     is_private = getattr(message.chat, 'type', None) == enums.ChatType.PRIVATE
     if getattr(message, '_is_fake_message', False):
@@ -2508,7 +2508,7 @@ def image_command(app, message):
                             try:
                                 # Для логирования используем nsfw_flag and is_private_chat (без учета админа)
                                 # чтобы логирование оставалось как для всех остальных
-                                is_paid_for_logging = nsfw_flag and is_private_chat
+                                is_paid_for_logging = LimitsConfig.PAID_MEDIA_ENABLED and nsfw_flag and is_private_chat
                                 # Для отправки пользователю проверяем админа
                                 from HELPERS.limitter import should_apply_limits_to_admin
                                 is_paid_for_user = is_paid_for_logging and should_apply_limits_to_admin(user_id=user_id, message=message)
@@ -2839,7 +2839,7 @@ def image_command(app, message):
                                                 except Exception:
                                                     pass
                                                 from HELPERS.limitter import should_apply_limits_to_admin
-                                                should_send_paid = nsfw_flag and is_private_chat_for_send and should_apply_limits_to_admin(user_id=user_id, message=message)
+                                                should_send_paid = LimitsConfig.PAID_MEDIA_ENABLED and nsfw_flag and is_private_chat_for_send and should_apply_limits_to_admin(user_id=user_id, message=message)
                                                 if should_send_paid:
                                                     # Convert media_group to paid media list
                                                     paid_media_list = []
@@ -3175,7 +3175,7 @@ def image_command(app, message):
                                 logger.info(f"[IMG FALLBACK] nsfw_flag={nsfw_flag}, is_private_chat={is_private_chat}, len(fallback)={len(fallback)}")
                                 # Для логирования используем nsfw_flag and is_private_chat (без учета админа)
                                 # чтобы логирование оставалось как для всех остальных
-                                is_paid_for_logging_fallback = nsfw_flag and is_private_chat
+                                is_paid_for_logging_fallback = LimitsConfig.PAID_MEDIA_ENABLED and nsfw_flag and is_private_chat
                                 # Для отправки пользователю проверяем админа
                                 from HELPERS.limitter import should_apply_limits_to_admin
                                 is_paid_for_user_fallback = is_paid_for_logging_fallback and should_apply_limits_to_admin(user_id=user_id, message=message)
@@ -3330,7 +3330,7 @@ def image_command(app, message):
                                     # Если chat_id начинается с -100, это группа/канал (не приватный чат)
                                     is_private_chat = not (str(original_chat_id).startswith('-100') or str(original_chat_id).startswith('-'))
                                     logger.info(f"[IMG INDIVIDUAL] FAKE MESSAGE DETECTED - original_chat_id={original_chat_id}, is_private_chat={is_private_chat}")
-                                if nsfw_flag and is_private_chat and len(fallback) > 1:
+                                if LimitsConfig.PAID_MEDIA_ENABLED and nsfw_flag and is_private_chat and len(fallback) > 1:
                                     # Send as paid media album with same reply_parameters for grouping
                                     try:
                                         paid_media_list = []
@@ -3478,7 +3478,7 @@ def image_command(app, message):
                                     try:
                                         # Для отправки пользователю проверяем админа
                                         from HELPERS.limitter import should_apply_limits_to_admin
-                                        should_send_paid_album = nsfw_flag and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
+                                        should_send_paid_album = LimitsConfig.PAID_MEDIA_ENABLED and nsfw_flag and is_private_chat and should_apply_limits_to_admin(user_id=user_id, message=message)
                                         if should_send_paid_album:
                                             # NSFW content in private chat - send as paid media album
                                             paid_media_list = []
@@ -3880,7 +3880,7 @@ def image_command(app, message):
                             logger.info(f"[IMG TAIL] FAKE MESSAGE DETECTED - original_chat_id={original_chat_id}, is_private_chat={is_private_chat}")
                         # Для логирования используем nsfw_flag and is_private_chat (без учета админа)
                         # чтобы логирование оставалось как для всех остальных
-                        is_paid_for_logging_tail = nsfw_flag and is_private_chat
+                        is_paid_for_logging_tail = LimitsConfig.PAID_MEDIA_ENABLED and nsfw_flag and is_private_chat
                         # Для отправки пользователю проверяем админа
                         from HELPERS.limitter import should_apply_limits_to_admin
                         is_paid_for_user_tail = is_paid_for_logging_tail and should_apply_limits_to_admin(user_id=user_id, message=message)
@@ -4112,7 +4112,7 @@ def image_command(app, message):
                             
                             # Determine correct log channel based on media type and chat type
                             is_private_chat = getattr(message.chat, "type", None) == enums.ChatType.PRIVATE
-                            is_paid_media = nsfw_flag and is_private_chat
+                            is_paid_media = LimitsConfig.PAID_MEDIA_ENABLED and nsfw_flag and is_private_chat
                             
                             if is_paid_media:
                                 # For NSFW content in private chat, send to both channels but don't cache
@@ -4325,7 +4325,7 @@ def image_command(app, message):
                                         last_exc = None
                                         while attempts < 5:
                                             try:
-                                                if nsfw_flag and is_private_chat:
+                                                if LimitsConfig.PAID_MEDIA_ENABLED and nsfw_flag and is_private_chat:
                                                     sent_msg = timed_upload(lambda: app.send_paid_media(
                                                         user_id,
                                                         media=[InputPaidMediaPhoto(media=f)],
@@ -4373,7 +4373,7 @@ def image_command(app, message):
                                         last_exc = None
                                         while attempts < 5:
                                             try:
-                                                if nsfw_flag and is_private_chat:
+                                                if LimitsConfig.PAID_MEDIA_ENABLED and nsfw_flag and is_private_chat:
                                                     _cover = ensure_paid_cover_embedded(p, thumb)
                                                     try:
                                                         media_item = InputPaidMediaVideo(media=f, cover=_cover)
@@ -4455,7 +4455,7 @@ def image_command(app, message):
                                 
                                 # Determine correct log channel based on media type and chat type
                                 is_private_chat = getattr(message.chat, "type", None) == enums.ChatType.PRIVATE
-                                is_paid_media = nsfw_flag and is_private_chat
+                                is_paid_media = LimitsConfig.PAID_MEDIA_ENABLED and nsfw_flag and is_private_chat
                                 
                                 if is_paid_media:
                                     # For NSFW content in private chat, send to both channels but don't cache
@@ -4751,7 +4751,7 @@ def image_command(app, message):
                         if getattr(message, '_is_fake_message', False):
                             is_private_final = not str(getattr(message, '_original_chat_id', user_id)).startswith('-')
                         from HELPERS.limitter import should_apply_limits_to_admin
-                        is_paid_final = nsfw_flag and is_private_final and should_apply_limits_to_admin(user_id=user_id, message=message)
+                        is_paid_final = LimitsConfig.PAID_MEDIA_ENABLED and nsfw_flag and is_private_final and should_apply_limits_to_admin(user_id=user_id, message=message)
                         if is_paid_final:
                             paid_media = []
                             for item in media_group:
@@ -4784,7 +4784,7 @@ def image_command(app, message):
                         orig_ids = [m.id for m in sent]
                         f_ids = []
                         is_private_chat = getattr(message.chat, "type", None) == enums.ChatType.PRIVATE
-                        is_paid_media = nsfw_flag and is_private_chat
+                        is_paid_media = LimitsConfig.PAID_MEDIA_ENABLED and nsfw_flag and is_private_chat
                         
                         for _mid in orig_ids:
                             try:

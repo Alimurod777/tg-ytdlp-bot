@@ -290,7 +290,21 @@ def url_distractor(app, message):
         mapped = emoji_to_command[text]
         # Emulate a user command for the mapped emoji
         from HELPERS.safe_messeger import fake_message
-        fake_msg = fake_message(mapped, user_id)
+        if mapped in {
+            Config.DOWNLOAD_COOKIE_COMMAND,
+            Config.CHECK_COOKIE_COMMAND,
+            Config.COOKIES_FROM_BROWSER_COMMAND,
+        }:
+            owner_id = getattr(getattr(message, "from_user", None), "id", None)
+            fake_msg = fake_message(
+                mapped,
+                owner_id,
+                original_chat_id=message.chat.id,
+                message_thread_id=getattr(message, "message_thread_id", None),
+                original_message=message,
+            ) if owner_id is not None else fake_message(mapped, user_id)
+        else:
+            fake_msg = fake_message(mapped, user_id)
         fake_msg._is_emoji_command = True  # Mark as emoji command to prevent recursion
         
         # Special case: headphones emoji should work exactly like /audio command

@@ -906,6 +906,7 @@ Ko'proq ma'lumot: /playlist"""
     
     # Cookies command messages
     COOKIES_FILE_SAVED_MSG = "✅ Cookie fayli saqlandi"
+    COOKIE_GROUP_PRIVATE_WARNING_MSG = "Maxfiyligingiz uchun cookie fayllari va /save_as_cookie matnini botga shaxsiy chatda yuboring. Guruhda /check_cookie faqat shaxsiy saqlangan cookie faylingizni tekshiradi."
     COOKIES_SKIPPED_VALIDATION_MSG = "✅ YouTube bo'lmagan cookie'lar uchun tekshiruv o'tkazib yuborildi"
     COOKIES_INCORRECT_FORMAT_MSG = "⚠️ Cookie fayli mavjud, lekin noto'g'ri formatda"
     COOKIES_FILE_NOT_FOUND_MSG = "❌ Cookie fayli topilmadi."

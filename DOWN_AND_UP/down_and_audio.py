@@ -2894,7 +2894,7 @@ def down_and_audio(app, message, url, tags, quality_key=None, playlist_name=None
                 is_private_chat = getattr(message.chat, "type", None) == enums.ChatType.PRIVATE
                 # Для логирования используем is_nsfw and is_private_chat (без учета админа)
                 # чтобы логирование оставалось как для всех остальных
-                is_paid_for_logging = is_nsfw and is_private_chat
+                is_paid_for_logging = LimitsConfig.PAID_MEDIA_ENABLED and is_nsfw and is_private_chat
                 # Для отправки пользователю проверяем админа
                 from HELPERS.limitter import should_apply_limits_to_admin
                 is_paid_for_user = is_paid_for_logging and should_apply_limits_to_admin(user_id=user_id, message=message)

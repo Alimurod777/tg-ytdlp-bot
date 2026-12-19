@@ -160,21 +160,22 @@ class LimitsConfig(object):
     # For groups, the limit is MAX_MULTI_URL_LIMIT * GROUP_COUNT_MULTIPLIER (100)
     # Admins have no limit (0 means unlimited)
     #######################################################
-    NSFW_STAR_COST = 1
+    PAID_MEDIA_ENABLED = False
+    NSFW_STAR_COST = 0
     #######################################################
     # Subtitle burn-in (hard embed) star costs by quality
     # Only applies to MP4/AVC1 (hard burn via ffmpeg)
     # MKV/AV1/VP9 soft embed is free (no CPU cost)
     SUB_BURN_STAR_COSTS = {
-        144: 1,
-        240: 2,
-        360: 3,
-        480: 4,
-        720: 5,
-        1080: 10,
-        1440: 15,
-        2160: 20,
-        4320: 40,
+        144: 0,
+        240: 0,
+        360: 0,
+        480: 0,
+        720: 0,
+        1080: 0,
+        1440: 0,
+        2160: 0,
+        4320: 0,
     }
 
     @staticmethod
@@ -184,7 +185,7 @@ class LimitsConfig(object):
         """
         if height <= 0:
             return 1
-        best = 1
+        best = 0
         for q, cost in LimitsConfig.SUB_BURN_STAR_COSTS.items():
             if q <= height:
                 best = cost
