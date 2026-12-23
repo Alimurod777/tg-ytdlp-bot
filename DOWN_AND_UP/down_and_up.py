@@ -3559,6 +3559,19 @@ def down_and_up(app, message, url, playlist_name, video_count, video_start_with,
                         )
                         send_error_to_user(message, format_error_message)
                         error_message_sent = True
+                    elif "Failed to parse JSON" in error_message and "hotstar" in (error_message + " " + (url or "")).lower():
+                        hotstar_error_message = (
+                            "❌ <b>Hotstar error</b>\n"
+                            "The site returned an unexpected response that yt-dlp could not parse.\n\n"
+                            "<b>Possible causes:</b>\n"
+                            "• Authentication or regional restrictions\n"
+                            "• The upstream Hotstar API changed\n\n"
+                            "<b>What to try:</b>\n"
+                            "• Retry with cookies or a different proxy\n"
+                            "• If it persists, yt-dlp may need an extractor update"
+                        )
+                        send_error_to_user(message, hotstar_error_message)
+                        error_message_sent = True
                     else:
                         # Try the shared semantic classifier first (the same one
                         # the Always Ask menu uses): terminal errors surfaced by
