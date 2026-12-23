@@ -2394,9 +2394,9 @@ def ensure_working_youtube_cookies(user_id: int) -> bool:
         return False
 
 def is_youtube_cookie_error(error_message: str) -> bool:
-    return classify_error(error_message) in {'auth_required', 'revoked', 'age_restricted'}
-
-
+    return classify_error(error_message) in {
+        'auth_required', 'revoked', 'age_restricted', 'bot_blocked'
+    }
 
 def is_youtube_geo_error(error_message: str) -> bool:
     """
