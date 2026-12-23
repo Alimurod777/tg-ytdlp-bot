@@ -2307,9 +2307,14 @@ def down_and_up(app, message, url, playlist_name, video_count, video_start_with,
                     
                     from HELPERS.proxy_helper import try_with_proxy_fallback
                     result = try_with_proxy_fallback(ytdl_opts, url, user_id, download_operation)
+                    if result is None and ytdl_opts.get("proxy"):
+                        direct_opts = dict(ytdl_opts)
+                        direct_opts.pop("proxy", None)
+                        logger.warning("All proxies failed; trying direct download without proxy as last resort")
+                        result = download_operation(direct_opts)
                     if result is None:
                         raise Exception("Failed to download video with all available proxies")
-                    
+
                     # If download_operation succeeded (result is True), we need to find the downloaded file
                     # because info_dict might not be available yet
                     if result is True and info_dict is None:
