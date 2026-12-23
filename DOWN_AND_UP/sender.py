@@ -798,6 +798,8 @@ def send_videos(
         def _try_send_video(caption_text: str):
             messages = safe_get_messages(user_id)
             nonlocal was_paid
+            if not os.path.exists(video_abs_path) or os.path.getsize(video_abs_path) <= 0:
+                raise FileNotFoundError(f"Video file not found or empty: {video_abs_path}")
             local_thumb_free = _resolve_thumb()
             # Paid media only in private chats; in groups/channels send regular video
             try:
@@ -943,6 +945,8 @@ def send_videos(
         def _fallback_send_document(caption_text: str):
             messages = safe_get_messages(user_id)
             nonlocal was_paid
+            if not os.path.exists(video_abs_path) or os.path.getsize(video_abs_path) <= 0:
+                raise FileNotFoundError(f"Video file not found or empty: {video_abs_path}")
             local_thumb = _resolve_thumb()
             try:
                 if not local_thumb or not os.path.exists(local_thumb):
